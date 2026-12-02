@@ -2,6 +2,13 @@ import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { Pool, PoolClient } from "pg";
 import { parseFactoryEvent, type FactoryEvent } from "./factory-events.js";
+import {
+  maxProjectionEvents,
+  ProjectionError,
+  projectRunEvents,
+  type ProjectionScope,
+  type RunProjection,
+} from "./event-projection.js";
 
 type WithoutLedgerFields<Event> = Event extends FactoryEvent
   ? Omit<Event, "id" | "streamSeq" | "ingestedAt">
@@ -24,6 +31,13 @@ export interface ProjectEventPage {
   nextCursor: string;
   headSeq: string;
   hasMore: boolean;
+}
+
+/** A run projection and the project-stream prefix used to build it. */
+export interface RunProjectionSnapshot {
+  projection: RunProjection;
+  watermark: string;
+  processedEventCount: number;
 }
 
 /** A stable source identity was reused for different normalized event data. */
@@ -315,5 +329,141 @@ export class PostgresEventLedger {
         };
       },
     );
+  }
+}
+
+/**
+ * Persist deterministic run projections from the append-only event ledger.
+ *
+ * This store assumes an internal trusted caller and does not authenticate
+ * producers or authorize projection access.
+ */
+export class PostgresRunProjectionStore {
+  constructor(private readonly pool: Pool) {}
+
+  /**
+   * Rebuild one run from sequence 1 through the current project head and
+   * atomically persist the projection with its project-stream watermark.
+   */
+  async refreshRun(scope: ProjectionScope): Promise<RunProjectionSnapshot> {
+    return inTransaction(this.pool, "BEGIN", async (client) => {
+      const projectResult = await client.query<{ project_id: string }>(
+        `SELECT project_id
+         FROM factory_project_streams
+         WHERE project_id = $1`,
+        [scope.projectId],
+      );
+      if (!projectResult.rows[0]) {
+        throw new ProjectionError("project stream does not exist");
+      }
+      await client.query(
+        `INSERT INTO factory_run_projections (
+           project_id,
+           run_id,
+           last_seq,
+           projection
+         )
+         VALUES ($1, $2, 0, NULL)
+         ON CONFLICT (project_id, run_id) DO NOTHING`,
+        [scope.projectId, scope.runId],
+      );
+      const watermarkResult = await client.query<{ last_seq: string }>(
+        `SELECT last_seq::text AS last_seq
+         FROM factory_run_projections
+         WHERE project_id = $1 AND run_id = $2
+         FOR UPDATE`,
+        [scope.projectId, scope.runId],
+      );
+      const watermarkRow = watermarkResult.rows[0];
+      if (!watermarkRow) {
+        throw new EventLedgerInvariantError(
+          "run projection watermark row is missing",
+        );
+      }
+
+      const headResult = await client.query<{ last_seq: string }>(
+        `SELECT last_seq::text AS last_seq
+         FROM factory_project_streams
+         WHERE project_id = $1`,
+        [scope.projectId],
+      );
+      const headRow = headResult.rows[0];
+      if (!headRow) {
+        throw new EventLedgerInvariantError(
+          "project stream disappeared during projection refresh",
+        );
+      }
+      const head = BigInt(headRow.last_seq);
+      if (head > BigInt(maxProjectionEvents)) {
+        throw new ProjectionError(
+          `project stream exceeds the ${maxProjectionEvents}-event projection limit`,
+        );
+      }
+      if (BigInt(watermarkRow.last_seq) > head) {
+        throw new EventLedgerInvariantError(
+          "run projection watermark is beyond the project head",
+        );
+      }
+
+      const rowsResult = await client.query<{
+        stream_seq: string;
+        event: unknown;
+      }>(
+        `SELECT stream_seq::text AS stream_seq, event
+         FROM factory_events
+         WHERE project_id = $1
+           AND stream_seq <= $2::bigint
+         ORDER BY factory_events.stream_seq
+         LIMIT $3`,
+        [scope.projectId, head.toString(), maxProjectionEvents + 1],
+      );
+      if (rowsResult.rows.length !== Number(head)) {
+        throw new EventLedgerInvariantError(
+          "project stream is incomplete at the captured head",
+        );
+      }
+      for (let index = 0; index < rowsResult.rows.length; index++) {
+        const row = rowsResult.rows[index];
+        if (!row || BigInt(row.stream_seq) !== BigInt(index + 1)) {
+          throw new EventLedgerInvariantError(
+            "project stream is not contiguous from sequence 1",
+          );
+        }
+      }
+
+      const projection = projectRunEvents(
+        rowsResult.rows.map(({ event }) => event),
+        scope,
+      );
+      if (projection.lastStreamSeq !== head.toString()) {
+        throw new EventLedgerInvariantError(
+          "projection watermark does not match the captured project head",
+        );
+      }
+
+      const updateResult = await client.query(
+        `UPDATE factory_run_projections
+         SET last_seq = $3,
+             projection = $4::jsonb,
+             updated_at = clock_timestamp()
+         WHERE project_id = $1 AND run_id = $2`,
+        [
+          scope.projectId,
+          scope.runId,
+          projection.lastStreamSeq,
+          JSON.stringify(projection),
+        ],
+      );
+      if (updateResult.rowCount !== 1) {
+        throw new EventLedgerInvariantError(
+          "run projection row disappeared during refresh",
+        );
+      }
+      return {
+        projection,
+        watermark: projection.lastStreamSeq,
+        processedEventCount: rowsResult.rows.length,
+      };
+    });
   }
 }

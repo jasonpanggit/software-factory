@@ -9,8 +9,10 @@ import {
   EventLedgerInvariantError,
   EventIdentityConflictError,
   PostgresEventLedger,
+  PostgresRunProjectionStore,
   type NewFactoryEvent,
 } from "../src/event-ledger.js";
+import { ProjectionError } from "../src/event-projection.js";
 
 const databaseUrl = process.env.FACTORY_TEST_DATABASE_URL;
 
@@ -30,6 +32,107 @@ function gapEvent(
     occurredAt: "2026-12-03T00:00:00.000Z",
     type: "telemetry.gap",
     data: { reason },
+  };
+}
+
+function domainEnvelope(projectId: string, sourceEventId: string) {
+  return {
+    schemaVersion: 1 as const,
+    projectId,
+    source: "workflow",
+    producerId: "workflow-test",
+    authority: "domain_transition" as const,
+    sourceStreamId: "workflow-stream",
+    sourceEventId,
+    occurredAt: "2026-12-03T00:00:00.000Z",
+  };
+}
+
+function runCreatedEvent(projectId: string, runId: string): NewFactoryEvent {
+  return {
+    ...domainEnvelope(projectId, "run-created"),
+    runId,
+    type: "run.created",
+    data: {
+      objectiveDigest: "a".repeat(64),
+      specDigest: "b".repeat(64),
+    },
+  };
+}
+
+function taskCreatedEvent(
+  projectId: string,
+  runId: string,
+  taskId: string,
+): NewFactoryEvent {
+  return {
+    ...domainEnvelope(projectId, "task-created"),
+    runId,
+    taskId,
+    type: "task.created",
+    data: { title: "Synthetic task", dependsOn: [] },
+  };
+}
+
+function taskStartedEvent(
+  projectId: string,
+  runId: string,
+  taskId: string,
+): NewFactoryEvent {
+  return {
+    ...domainEnvelope(projectId, "task-started"),
+    runId,
+    taskId,
+    attemptId: "attempt-1",
+    agentId: "agent-1",
+    type: "task.started",
+    data: { role: "implementer" },
+  };
+}
+
+function taskAwaitingVerificationEvent(
+  projectId: string,
+  runId: string,
+  taskId: string,
+): NewFactoryEvent {
+  return {
+    ...domainEnvelope(projectId, "task-awaiting-verification"),
+    runId,
+    taskId,
+    attemptId: "attempt-1",
+    type: "task.awaiting_verification",
+    data: { candidateDigest: "c".repeat(64) },
+  };
+}
+
+function taskCompletedEvent(
+  projectId: string,
+  runId: string,
+  taskId: string,
+): NewFactoryEvent {
+  return {
+    ...domainEnvelope(projectId, "task-completed"),
+    runId,
+    taskId,
+    attemptId: "attempt-1",
+    type: "task.completed",
+    data: {
+      candidateDigest: "c".repeat(64),
+      verificationId: "verification-1",
+    },
+  };
+}
+
+function runStateChangedEvent(
+  projectId: string,
+  runId: string,
+  state: "completed",
+): NewFactoryEvent {
+  return {
+    ...domainEnvelope(projectId, "run-state-changed"),
+    runId,
+    type: "run.state.changed",
+    data: { state },
   };
 }
 
@@ -69,12 +172,18 @@ test(
         options: `-c search_path=${schemaName}`,
       });
       scopedPool = testPool;
-      const migration = await readFile(
-        resolve(process.cwd(), "migrations/001_factory_event_ledger.sql"),
-        "utf8",
-      );
-      await testPool.query(migration);
+      for (const migrationName of [
+        "001_factory_event_ledger.sql",
+        "002_factory_run_projections.sql",
+      ]) {
+        const migration = await readFile(
+          resolve(process.cwd(), "migrations", migrationName),
+          "utf8",
+        );
+        await testPool.query(migration);
+      }
       const ledger = new PostgresEventLedger(testPool);
+      const projectionStore = new PostgresRunProjectionStore(testPool);
 
       await t.test(
         "concurrent appends have contiguous project sequences",
@@ -273,6 +382,85 @@ test(
             event_count: "1",
             outbox_count: "1",
           });
+        },
+      );
+
+      await t.test(
+        "run projections persist and advance their stream watermark",
+        async () => {
+          const projectId = "projection-project";
+          const runId = "projection-run";
+          await ledger.append(runCreatedEvent(projectId, runId));
+          await ledger.append(taskCreatedEvent(projectId, runId, "task-1"));
+          await ledger.append(taskStartedEvent(projectId, runId, "task-1"));
+          await ledger.append(
+            taskAwaitingVerificationEvent(projectId, runId, "task-1"),
+          );
+          await ledger.append(taskCompletedEvent(projectId, runId, "task-1"));
+
+          const initial = await projectionStore.refreshRun({
+            projectId,
+            runId,
+          });
+          assert.equal(initial.watermark, "5");
+          assert.equal(initial.processedEventCount, 5);
+          assert.equal(initial.projection.lastStreamSeq, "5");
+          assert.equal(initial.projection.tasks[0]?.state, "completed");
+          const stored = await testPool.query<{
+            last_seq: string;
+            projection: unknown;
+          }>(
+            `SELECT last_seq::text AS last_seq, projection
+             FROM factory_run_projections
+             WHERE project_id = $1 AND run_id = $2`,
+            [projectId, runId],
+          );
+          assert.equal(stored.rows[0]?.last_seq, "5");
+          assert.deepEqual(stored.rows[0]?.projection, initial.projection);
+
+          await ledger.append(
+            runStateChangedEvent(projectId, runId, "completed"),
+          );
+          const refreshed = await projectionStore.refreshRun({
+            projectId,
+            runId,
+          });
+          assert.equal(refreshed.watermark, "6");
+          assert.equal(refreshed.processedEventCount, 6);
+          assert.equal(refreshed.projection.state, "completed");
+        },
+      );
+
+      await t.test(
+        "invalid lifecycle projection rolls back without advancing its watermark",
+        async () => {
+          const projectId = "invalid-projection-project";
+          const runId = "invalid-projection-run";
+          await ledger.append(runCreatedEvent(projectId, runId));
+          const initial = await projectionStore.refreshRun({
+            projectId,
+            runId,
+          });
+          assert.equal(initial.watermark, "1");
+          await ledger.append(
+            taskStartedEvent(projectId, runId, "missing-task"),
+          );
+
+          await assert.rejects(
+            projectionStore.refreshRun({ projectId, runId }),
+            ProjectionError,
+          );
+          const stored = await testPool.query<{
+            last_seq: string;
+            projection: unknown;
+          }>(
+            `SELECT last_seq::text AS last_seq, projection
+             FROM factory_run_projections
+             WHERE project_id = $1 AND run_id = $2`,
+            [projectId, runId],
+          );
+          assert.equal(stored.rows[0]?.last_seq, "1");
+          assert.deepEqual(stored.rows[0]?.projection, initial.projection);
         },
       );
 

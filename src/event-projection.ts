@@ -53,7 +53,8 @@ export class ProjectionError extends Error {}
 type MutableTaskProjection = TaskProjection;
 
 const identifierPattern = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
-const maxProjectionEvents = 10_000;
+/** Maximum event count accepted by the initial full-stream projector. */
+export const maxProjectionEvents = 10_000;
 
 function assertScope(scope: ProjectionScope): void {
   if (
