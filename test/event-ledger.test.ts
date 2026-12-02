@@ -5,6 +5,8 @@ import { resolve } from "node:path";
 import test from "node:test";
 import { Pool } from "pg";
 import {
+  EventLedgerCursorError,
+  EventLedgerInvariantError,
   EventIdentityConflictError,
   PostgresEventLedger,
   type NewFactoryEvent,
@@ -116,6 +118,99 @@ test(
             outbox_count: "12",
             last_seq: "12",
           });
+        },
+      );
+
+      await t.test(
+        "replay pages stay bounded and expose their snapshot head",
+        async () => {
+          const first = await ledger.readProjectEventsAfter(
+            "concurrent-project",
+            "0",
+            5,
+          );
+          const second = await ledger.readProjectEventsAfter(
+            "concurrent-project",
+            first.nextCursor,
+            5,
+          );
+          const third = await ledger.readProjectEventsAfter(
+            "concurrent-project",
+            second.nextCursor,
+            5,
+          );
+          assert.deepEqual(
+            [first, second, third].map((page) => ({
+              afterSeq: page.afterSeq,
+              nextCursor: page.nextCursor,
+              headSeq: page.headSeq,
+              hasMore: page.hasMore,
+              count: page.events.length,
+            })),
+            [
+              {
+                afterSeq: "0",
+                nextCursor: "5",
+                headSeq: "12",
+                hasMore: true,
+                count: 5,
+              },
+              {
+                afterSeq: "5",
+                nextCursor: "10",
+                headSeq: "12",
+                hasMore: true,
+                count: 5,
+              },
+              {
+                afterSeq: "10",
+                nextCursor: "12",
+                headSeq: "12",
+                hasMore: false,
+                count: 2,
+              },
+            ],
+          );
+          assert.deepEqual(
+            [...first.events, ...second.events, ...third.events].map(
+              (event) => event.streamSeq,
+            ),
+            Array.from({ length: 12 }, (_, index) => String(index + 1)),
+          );
+        },
+      );
+
+      await t.test(
+        "invalid cursors and sequence gaps fail closed",
+        async () => {
+          await assert.rejects(
+            ledger.readProjectEventsAfter("concurrent-project", "01"),
+            EventLedgerCursorError,
+          );
+          await assert.rejects(
+            ledger.readProjectEventsAfter("concurrent-project", "13"),
+            EventLedgerCursorError,
+          );
+          await assert.rejects(
+            ledger.readProjectEventsAfter("concurrent-project", "0", 501),
+            EventLedgerCursorError,
+          );
+          await assert.rejects(
+            ledger.readProjectEventsAfter("concurrent-project", "0", 0),
+            EventLedgerCursorError,
+          );
+
+          await ledger.append(gapEvent("gap-project", "only-event"));
+          await testPool.query(
+            `UPDATE factory_project_streams
+           SET last_seq = 2
+           WHERE project_id = $1`,
+            ["gap-project"],
+          );
+          await assert.rejects(
+            ledger.readProjectEventsAfter("gap-project", "0"),
+            EventLedgerInvariantError,
+          );
         },
       );
 
