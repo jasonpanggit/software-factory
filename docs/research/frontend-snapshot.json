@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "researchDate": "2026-12-01",
+  "method": "Live gh REST metadata and bounded commit-pinned source inspection; direct unfiltered GitHub Trending HTML article extraction. No applications executed.",
+  "selection": "Ten relevance-selected core references, not a global top ten. Stars are accumulated popularity.",
+  "coreObservedAtUtc": "2026-12-01T03:01:41Z through 2026-12-01T03:03:34Z",
+  "repositories": [
+    {"fullName":"langgenius/dify","stars":162188,"pushedAt":"2026-12-01T03:00:58Z","archived":false,"defaultBranch":"main","sha":"9ffb6a3e82eff7b0deabd0a131e75fa4a0d148d7","apiSpdx":"NOASSERTION","licenseNote":"Modified Apache; additional tenancy and web branding terms","sourcePaths":["LICENSE","api/services/workflow_service.py","api/controllers/console/app/workflow.py","web/app/components/workflow-app/hooks/use-workflow-run.ts"]},
+    {"fullName":"langflow-ai/langflow","stars":157042,"pushedAt":"2026-12-01T01:51:15Z","archived":false,"defaultBranch":"main","sha":"11a933756e089f53154fa58a9228a6fc938381af","apiSpdx":"MIT","licenseNote":"Root MIT; incorporation still needs dependency review","sourcePaths":["LICENSE","README.md","src/frontend/package.json","src/frontend/src/stores/flowStore.ts","src/frontend/src/pages/SettingsPage/index.tsx"]},
+    {"fullName":"shadcn-ui/ui","stars":129557,"pushedAt":"2026-11-30T12:42:44Z","archived":false,"defaultBranch":"main","sha":"c1ead5c92572ce6e95dc7bb3221feaf2b3aa59a7","apiSpdx":"MIT","licenseNote":"Root MIT; preserve notices","sourcePaths":["README.md","LICENSE.md","apps/v4/registry/new-york-v4/ui/sidebar.tsx","apps/v4/registry/new-york-v4/ui/form.tsx","apps/v4/registry/new-york-v4/ui/dialog.tsx"]},
+    {"fullName":"xyflow/xyflow","stars":39214,"pushedAt":"2026-11-23T13:54:25Z","archived":false,"defaultBranch":"main","sha":"9635a064f9d44cc10c460e3a0c9ca20ad0852450","apiSpdx":"MIT","licenseNote":"MIT core; Pro separate; README attribution support request distinguished from legal requirement","sourcePaths":["README.md","LICENSE","packages/react/src/container/ReactFlow/index.tsx","packages/react/src/types/component-props.ts"]},
+    {"fullName":"langfuse/langfuse","stars":38026,"pushedAt":"2026-12-01T02:41:44Z","archived":false,"defaultBranch":"main","sha":"b8bacc5be6d5081f944422e2a8bcd6ce20b2037c","apiSpdx":"NOASSERTION","licenseNote":"MIT core except named commercial ee subtrees","sourcePaths":["LICENSE","web/src/features/prompts/server/actions/createPrompt.ts","web/src/features/rbac/utils/checkProjectAccess.ts","web/src/server/api/trpc.ts"]},
+    {"fullName":"refinedev/refine","stars":36094,"pushedAt":"2026-09-10T12:56:35Z","archived":false,"defaultBranch":"main","sha":"2352eb5b6539e2f39ad9aef652279ad1dcf2c467","apiSpdx":"MIT","licenseNote":"MIT core; enterprise offerings separate","sourcePaths":["LICENSE","packages/core/src/contexts/data/types.ts","packages/core/src/contexts/auth/types.ts","packages/core/src/contexts/accessControl/types.ts","packages/core/src/hooks/useTable/index.ts"]},
+    {"fullName":"marmelab/react-admin","stars":27011,"pushedAt":"2026-11-30T13:23:39Z","archived":false,"defaultBranch":"master","sha":"4bb189f53ef7021f0a6081ce534bf3317f51b719","apiSpdx":"MIT","licenseNote":"MIT core; paid Enterprise Edition separate","sourcePaths":["LICENSE.md","packages/ra-core/src/types.ts","packages/ra-core/src/dataProvider/useUpdate.ts","packages/ra-core/src/controller/list/useListParams.ts"]},
+    {"fullName":"satnaing/shadcn-admin","stars":17040,"pushedAt":"2026-11-29T11:04:42Z","archived":false,"defaultBranch":"main","sha":"0b401cae16ef309cf79a1fe1638f46c4778f06fa","apiSpdx":"MIT","licenseNote":"MIT; auth store is demonstration code, not selected auth design","sourcePaths":["LICENSE","package.json","src/hooks/use-table-url-state.ts","src/routes/_authenticated/tasks/index.tsx","src/stores/auth-store.ts"]},
+    {"fullName":"triggerdotdev/trigger.dev","stars":16853,"pushedAt":"2026-11-30T09:53:03Z","archived":false,"defaultBranch":"main","sha":"94b5d19cca0b9658cdde553c4360db54ec864031","apiSpdx":"Apache-2.0","licenseNote":"Root Apache; subtree terms not exhaustively inspected","sourcePaths":["LICENSE","apps/webapp/app/routes/_app.orgs.$organizationSlug.projects.$projectParam.env.$envParam.runs.$runParam/route.tsx","apps/webapp/app/routes/_app.orgs.$organizationSlug.projects.$projectParam.env.$envParam.deployments/route.tsx","apps/webapp/app/presenters/v3/RunPresenter.server.ts"]},
+    {"fullName":"temporalio/ui","stars":452,"pushedAt":"2026-11-30T23:48:13Z","archived":false,"defaultBranch":"codefreeze-bf-cm-2026","sha":"89e536b03575d07dae8b490c318c28ad8251f591","apiSpdx":"MIT","licenseNote":"Root MIT; Svelte/SvelteKit implementation, not React","sourcePaths":["LICENSE","package.json","src/lib/services/workflow-service.ts","src/lib/pages/start-workflow.svelte","src/lib/pages/schedule-edit.svelte"]}
+  ],
+  "trending": [
+    {
+      "period":"daily",
+      "url":"https://github.com/trending?since=daily",
+      "observedAtUtc":"2026-12-01T03:04:13.853316Z",
+      "scope":"unfiltered",
+      "entries":[
+        ["elementalsouls/Claude-BugHunter",1516],["obra/superpowers",911],["HKUDS/CLI-Anything",723],["jingyaogong/minimind",681],["cursor/plugins",247],["firecrawl/firecrawl",794],["nginx/nginx",143],["openvinotoolkit/openvino",143],["cathrynlavery/diagram-design",683],["mvanhorn/last30days-skill",763],["google-labs-code/stitch-skills",571],["mjmirza/app-store-compliance",538],["Tracer-Cloud/opensre",320],["toeverything/AFFiNE",535],["XiaoYouChR/Ghost-Downloader-3",823],["zhouxiaoka/autoclip",741]
+      ]
+    },
+    {
+      "period":"weekly",
+      "url":"https://github.com/trending?since=weekly",
+      "observedAtUtc":"2026-12-01T03:04:13.854896Z",
+      "scope":"unfiltered",
+      "entries":[
+        ["backnotprop/plannotator",1258],["google-labs-code/stitch-skills",2555],["GoogleChrome/modern-web-guidance-src",1547],["n8n-io/nod",2264],["alibaba/open-code-review",1889],["mvanhorn/last30days-skill",4887],["ChromeDevTools/chrome-devtools-mcp",1006],["tradermonty/claude-trading-skills",1300],["ag-ui-protocol/ag-ui",947],["meta/astryx",1655],["pookjw/HermesEnabler",259],["we-promise/sure",1105],["obsidianmd/obsidian-skills",1722],["dream-num/univer",975],["kajisho5/ffmpeg-skill",2904]
+      ]
+    },
+    {
+      "period":"monthly",
+      "url":"https://github.com/trending?since=monthly",
+      "observedAtUtc":"2026-12-01T03:04:15.390528Z",
+      "scope":"unfiltered",
+      "entries":[
+        ["Nutlope/hallmark",20258],["cloudflare/security-audit-skill",26065],["milind-soni/OpenMausBot",20304],["pingdotgg/t3code",51651],["anthropics/skills",17538],["thedotmack/claude-mem",14470],["Jakeschincariol/instagram-agent-skill",6570],["backnotprop/plannotator",6094],["Ebony-Vinyl/dsh-our-free-model",40507],["HKUDS/DeepTutor",12526],["yetone/magpie",17361],["pbakaus/impeccable",22149],["sherlock-project/sherlock",24620],["AgriciDaniel/claude-seo",8860],["google-labs-code/stitch-skills",6043],["heygen-com/hyperframes",17156],["elementalsouls/Claude-BugHunter",24242],["kajisho5/ffmpeg-skill",8776],["vercel-labs/agent-browser",9950]
+      ]
+    }
+  ],
+  "trendingEntryFormat":["fullName","pageDisplayedPeriodStars"],
+  "coreObservedOnCapturedTrending":[],
+  "supplementaryReadmeOnly":[
+    {"fullName":"ag-ui-protocol/ag-ui","stars":22294,"pushedAt":"2026-12-01T02:14:33Z","archived":false,"defaultBranch":"main","sha":"1f969c43d02b336392bdd90c091e68fb7514396e","apiSpdx":"MIT"},
+    {"fullName":"backnotprop/plannotator","stars":15896,"pushedAt":"2026-12-01T03:00:23Z","archived":false,"defaultBranch":"main","sha":"3ab09b5bc78c6fb82f17b20c614a1c5232ec3f6d","apiSpdx":"Apache-2.0"},
+    {"fullName":"pbakaus/impeccable","stars":119681,"pushedAt":"2026-12-01T03:04:31Z","archived":false,"defaultBranch":"main","sha":"d0a9235405a0e7878f6dc674679806d580fd5d8e","apiSpdx":"Apache-2.0"}
+  ],
+  "limitations":[
+    "Source excerpts only; no runtime, security, browser, accessibility, or performance audit.",
+    "Stars and HEADs observed at slightly different instants; active repositories may have changed.",
+    "Trending lists are transient and scoped; absence is not evidence about other languages/dates.",
+    "Initial web text fetches truncated before repository entries; direct HTML article parsing supplied the entries.",
+    "python executable unavailable; parser succeeded using python3.",
+    "refine/refine returned 404 during agent research; canonical repository is refinedev/refine.",
+    "Pinned-path validation corrected react-admin root license filename to LICENSE.md.",
+    "Root license checks are not complete component/transitive-license clearance."
+  ]
+}

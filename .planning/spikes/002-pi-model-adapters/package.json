@@ -1,0 +1,11 @@
+{
+  "name": "pi-model-adapter-offline-spike",
+  "private": true,
+  "type": "module",
+  "description": "Synthetic offline tests for the pinned Pi Copilot model adapters",
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.129.0",
+    "openai": "7.59.0",
+    "partial-json": "0.1.7"
+  }
+}

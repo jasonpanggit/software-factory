@@ -1,0 +1,222 @@
+{
+  "observed_date": "2026-12-01",
+  "selection": "Curated mechanism-based self-learning references; not a global popularity ranking or fresh Trending measurement",
+  "runtime_executed": false,
+  "benchmark_reproduced": false,
+  "reference_project_count": 10,
+  "repositories": [
+    {
+      "repository": "ace-agent/ace",
+      "retrieved_at": "2026-12-01T03:29:32Z",
+      "stars": 1481,
+      "pushed_at": "2026-08-24T18:50:00Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "82709de050e1db6e6ef2f07bcb0393560b94992a",
+      "root_license": "Apache-2.0",
+      "paths": ["LICENSE.txt", "README.md", "playbook_utils.py", "ace/core/curator.py", "ace/ace.py", "llm.py"],
+      "caveats": ["Only ADD implemented in inspected delta application", "Online mode adapts on the test stream", "Submodule licenses not reviewed"]
+    },
+    {
+      "repository": "gepa-ai/gepa",
+      "retrieved_at": "2026-12-01T03:29:32Z",
+      "stars": 7652,
+      "pushed_at": "2026-11-30T12:46:17Z",
+      "head_committed_at": "2026-11-09T09:07:36Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "ce5b0d6e3d6af6c6dbec6de2c54536bbb961d309",
+      "root_license": "MIT",
+      "paths": [
+        "LICENSE", "src/gepa/core/adapter.py",
+        "src/gepa/proposer/reflective_mutation/base.py",
+        "src/gepa/core/engine.py", "src/gepa/strategies/acceptance.py",
+        "src/gepa/api.py", "src/gepa/core/state.py"
+      ],
+      "caveats": ["Missing validation set reuses training", "Validation used for selection is not protected holdout", "Pickle checkpoints and incomplete factory score-cache identity"]
+    },
+    {
+      "repository": "stanfordnlp/dspy",
+      "retrieved_at": "2026-12-01T03:29:32Z",
+      "stars": 39326,
+      "pushed_at": "2026-11-29T14:15:03Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "bba944560b58d71684ee8a7e953ef4478c55c869",
+      "root_license": "MIT",
+      "paths": [
+        "LICENSE", "dspy/teleprompt/gepa/gepa.py",
+        "dspy/teleprompt/gepa/gepa_utils.py", "dspy/clients/base_lm.py"
+      ],
+      "caveats": ["Copilot custom LM not proved", "Python/runtime integration beyond borrowed algorithm"]
+    },
+    {
+      "repository": "mem0ai/mem0",
+      "retrieved_at": "2026-12-01T03:29:32Z",
+      "stars": 69790,
+      "pushed_at": "2026-11-27T15:43:44Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "cae3d8cda89437863e047a311688d7f44cceef60",
+      "root_license": "Apache-2.0",
+      "license_verification": "Header and appendix text confirmed",
+      "paths": ["LICENSE", "mem0/memory/main.py", "mem0/memory/storage.py", "mem0/embeddings/openai.py"],
+      "caveats": ["Caller-supplied scope is not authorization", "History can retain deleted content", "Default separate OpenAI embedder"]
+    },
+    {
+      "repository": "getzep/graphiti",
+      "retrieved_at": "2026-12-01T03:29:32Z",
+      "stars": 33206,
+      "pushed_at": "2026-12-01T01:11:45Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "700953e0850d582763017d51e2ed674ff10fbc8a",
+      "root_license": "Apache-2.0",
+      "license_verification": "Header and appendix text confirmed",
+      "paths": [
+        "LICENSE", "README.md", "graphiti_core/nodes.py",
+        "graphiti_core/edges.py",
+        "graphiti_core/utils/maintenance/edge_operations.py",
+        "graphiti_core/graphiti.py"
+      ],
+      "caveats": ["Group partitioning is not authenticated authorization", "LLM-derived contradiction judgments", "Default external model/embedding/reranking clients"]
+    },
+    {
+      "repository": "letta-ai/letta-code",
+      "discovered_from": "letta-ai/letta",
+      "retrieved_at": "2026-12-01T03:42:53Z",
+      "stars": 3942,
+      "pushed_at": "2026-12-01T03:41:05Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "e373f95ee51c59c5e7091890b695c66048ab4f9a",
+      "root_license": "Apache-2.0",
+      "license_verification": "Root Apache-2.0 text confirmed",
+      "paths": [
+        "LICENSE", "README.md", "src/agent/memory-git-hooks.ts",
+        "src/agent/memory-constraints.ts", "src/agent/reflection-runs.ts"
+      ],
+      "caveats": ["Current source is not the old landing repository or retired server", "Cloud-side reflection not inspected", "Copilot access and complete write mediation unproved"]
+    },
+    {
+      "requested_repository": "NousResearch/hermes-agent",
+      "repository": "NousResearch/hermes-agent",
+      "stars": 267318,
+      "pushed_at": "2026-12-01T03:30:14Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "68a579f098e57b22e4b7d768735af81cd8246059",
+      "root_license": "MIT",
+      "paths": [
+        "LICENSE",
+        "README.md",
+        "website/docs/user-guide/features/memory.md",
+        "website/docs/developer-guide/agent-loop.md",
+        "tools/skill_manager_tool.py",
+        "tools/memory_tool.py",
+        "agent/copilot_acp_client.py",
+        "plugin-catalog/github-copilot.yaml"
+      ]
+    },
+    {
+      "requested_repository": "badlogic/pi-mono",
+      "repository": "earendil-works/pi",
+      "stars": 124938,
+      "pushed_at": "2026-12-01T03:26:08Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "459edb38d6e2f948c1089838099a08376926b8ee",
+      "root_license": "MIT",
+      "paths": [
+        "LICENSE",
+        "README.md",
+        "packages/coding-agent/docs/sdk.md",
+        "packages/coding-agent/docs/custom-provider.md",
+        "packages/coding-agent/examples/sdk/12-full-control.ts",
+        "packages/coding-agent/src/core/agent-session.ts",
+        "packages/agent/src/agent-loop.ts",
+        "packages/agent/src/types.ts",
+        "packages/ai/src/providers/github-copilot.ts",
+        "packages/ai/src/auth/oauth/github-copilot.ts"
+      ]
+    },
+    {
+      "repository": "noahshinn/reflexion",
+      "stars": 3452,
+      "pushed_at": "2025-01-14T07:54:02Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "218cf0ef1df84b05ce379dd4a8e47f17766733a0",
+      "root_license": "MIT",
+      "paths": ["LICENSE", "README.md", "hotpotqa_runs/agents.py"]
+    },
+    {
+      "repository": "microsoft/agent-lightning",
+      "stars": 19015,
+      "pushed_at": "2026-11-26T06:47:45Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "6d7f272806d0f210f6c98b32081adeccdeb343f7",
+      "root_license": "MIT",
+      "paths": [
+        "LICENSE",
+        "README.md",
+        "agentlightning/verl/trainer.py",
+        "skills/README.md",
+        "skills/agent-lightning/SKILL.md"
+      ]
+    }
+  ],
+  "supporting_sources": [
+    {
+      "repository": "BerriAI/litellm",
+      "retrieved_at": "2026-12-01T12:29:00+08:00",
+      "stars": 64212,
+      "pushed_at": "2026-12-01T04:04:57Z",
+      "archived": false,
+      "default_branch": "main",
+      "commit": "b1508d4666a68f8346919e6640e8bc00c32c0472",
+      "root_license": "MIT outside litellm/enterprise carve-out",
+      "paths": [
+        "LICENSE",
+        "litellm/llms/github_copilot/authenticator.py",
+        "litellm/llms/github_copilot/app_auth.py",
+        "litellm/llms/github_copilot/chat/transformation.py"
+      ],
+      "caveats": [
+        "LiteLLM provider docs describe per-user OAuth and organization App authentication as different billing paths",
+        "Per-user client identity/authorization is not established by this research",
+        "Per-user OAuth sends GitHub access tokens through the gateway",
+        "Gateway sees prompts and responses and requires a separate security review",
+        "Hermes custom-provider documentation describes chat-completions transport; exact model/tool compatibility remains untested"
+      ]
+    },
+    {
+      "repository": "letta-ai/letta",
+      "commit": "8816d3a8516893bfdc0fa14bfb1235226012e295",
+      "retrieved_at": "2026-12-01T03:29:32Z",
+      "stars": 25602,
+      "pushed_at": "2026-10-18T22:28:04Z",
+      "root_license": "Apache-2.0",
+      "paths": ["README.md"],
+      "caveat": "Landing page; current code is letta-ai/letta-code; stars do not transfer"
+    },
+    {
+      "repository": "NousResearch/hermes-labs-plugins",
+      "commit": "f9fd3a3f3990369e7a8b01eccc7fd2eba9f10bc7",
+      "caveat": "The inspected Copilot plugin explicitly describes itself as unsupported",
+      "paths": ["github-copilot/README.md", "github-copilot/copilot_acp/client.py"]
+    },
+    {
+      "repository": "microsoft/copilot-sdk",
+      "commit": "0057fcf340feaf44d5340f9ddbef7d66459dd178",
+      "paths": ["docs/features/agent-loop.md"],
+      "caveat": "Supporting current source; original integration document retains its own researched pin"
+    }
+  ],
+  "limitations": [
+    "Static source research does not establish account entitlement, terms, official support, security or reliable runtime integration",
+    "Upstream benchmark improvements were not reproduced",
+    "Root license labels do not clear all component, dependency, model, data and service terms"
+  ]
+}

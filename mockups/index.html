@@ -1,0 +1,183 @@
+<!doctype html>
+<!--
+THESIS: A workbench makes the next safe action obvious; chat supplies the guide.
+OWN-WORLD: A light three-pane workshop, with scoped projects, evidence, and
+contextual assistant. Guided conversation lives in the work, not apart from it.
+STORY: Describe work, review scope, resolve ambiguity, inspect its durable loop.
+FIRST VIEWPORT: Needs attention, active projects, next action, assistant in reach.
+FORM: Selected direction; alternate layouts and system/light/dark themes remain.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Software factory — Workshop + guided chat</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body data-concept="workshop">
+    <a class="skip" href="#workspace">Skip to workspace</a>
+    <header class="comparison">
+      <div class="comparison-title">
+        <strong>Selected direction · Workshop + guided chat</strong
+        ><span
+          >Layout references · all projects, events and results are synthetic</span
+        >
+      </div>
+      <nav class="concepts" aria-label="Design directions">
+        <button data-concept="workshop" aria-pressed="true">
+          <span>✓</span><strong>Workshop + chat</strong
+          ><small>Selected · balanced</small>
+        </button>
+        <button data-concept="control" aria-pressed="false">
+          <span>B</span><strong>Control room</strong
+          ><small>Layout reference</small>
+        </button>
+        <button data-concept="conversation" aria-pressed="false">
+          <span>C</span><strong>Conversation</strong
+          ><small>Layout reference</small>
+        </button>
+      </nav>
+    </header>
+    <div class="concept-note" id="concept-note"></div>
+    <div class="app">
+      <header class="app-header">
+        <a class="brand" href="#overview" aria-label="Factory overview"
+          ><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+            <path
+              d="M4 27V12l8 5V9l8 5V4h8v23ZM9 22h3m5 0h3m5 0h1"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            /></svg
+          >factory<span>Personal workspace</span></a
+        >
+        <div class="header-meta">
+          <span class="dot"></span>Fixture snapshot
+          <span class="separator">/</span> Model route unverified
+        </div>
+        <label class="theme-control" for="theme-select">
+          <span>Theme</span>
+          <select id="theme-select" aria-label="Color theme">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <button class="stop" id="stop">Stop dispatch <span>Demo</span></button>
+      </header>
+      <aside class="sidebar">
+        <div class="sidebar-heading">WORKSPACE</div>
+        <nav class="main-nav" aria-label="Factory sections">
+          <a href="#overview" data-view="overview"
+            ><span aria-hidden="true">▦</span>Overview</a
+          >
+          <a href="#intake" data-view="intake"
+            ><span aria-hidden="true">＋</span>New work</a
+          >
+          <a href="#loop" data-view="loop"
+            ><span aria-hidden="true">↻</span>Development loop</a
+          >
+          <a href="#decisions" data-view="decisions"
+            ><span aria-hidden="true">◇</span>Decisions <b>1</b></a
+          >
+          <a href="#configure" data-view="configure"
+            ><span aria-hidden="true">≡</span>Configure in chat</a
+          >
+          <a href="#hermes" data-view="hermes"
+            ><span aria-hidden="true">✧</span>Hermes improvement</a
+          >
+        </nav>
+        <div class="sidebar-heading project-heading">SAMPLE PROJECTS</div>
+        <button class="project-link" data-project="portal">
+          <span class="project-icon">P</span
+          ><span>Customer portal<small>Needs your decision</small></span
+          ><i class="status-point amber"></i>
+        </button>
+        <button class="project-link" data-project="inventory">
+          <span class="project-icon">I</span
+          ><span>Inventory API<small>Independent verification</small></span
+          ><i class="status-point green"></i>
+        </button>
+        <button class="project-link" data-project="reports">
+          <span class="project-icon">R</span
+          ><span>Reports CLI<small>Queued · no worker yet</small></span
+          ><i class="status-point gray"></i>
+        </button>
+        <div class="sidebar-foot">
+          <strong>Separate by design</strong>
+          <p>Each project has its own configuration, workspace and evidence.</p>
+          <span>Mockup · not connected</span>
+        </div>
+      </aside>
+      <main id="workspace" tabindex="-1"></main>
+      <aside class="assistant" aria-label="Contextual factory assistant">
+        <div class="assistant-title">
+          <span class="assistant-mark">f</span>
+          <div>
+            <strong>Factory assistant</strong
+            ><small>Scoped to this workspace</small>
+          </div>
+        </div>
+        <div class="assistant-body">
+          <div class="assistant-scope">
+            CONTEXT <span id="assistant-scope">Customer portal</span>
+          </div>
+          <p class="assistant-message" id="assistant-message">
+            The portal run found a gap in its plan. I can explain the options; I
+            cannot decide the session policy for you.
+          </p>
+          <div class="assistant-evidence">
+            <span>What is known</span>
+            <p>
+              The approved spec does not define whether password resets end
+              existing sessions.
+            </p>
+            <a href="#decisions">Inspect the decision packet →</a>
+          </div>
+          <p class="assistant-label">ACTIONS THROUGH REVIEWED SKILLS</p>
+          <button class="suggestion" data-view="configure">
+            Configure this project in natural language <span>↗</span>
+          </button>
+          <button class="suggestion" data-view="loop">
+            Explain the paused work <span>↗</span>
+          </button>
+          <button class="suggestion" data-view="hermes">
+            Review Hermes's UI proposal <span>↗</span>
+          </button>
+          <details class="core-four">
+            <summary>Context · model · prompt · tools</summary>
+            <dl>
+              <dt>Context</dt>
+              <dd>Selected project, approved artifacts</dd>
+              <dt>Model</dt>
+              <dd>Model binding · proof pending</dd>
+              <dt>Prompt</dt>
+              <dd>Versioned assistant profile</dd>
+              <dt>Tools</dt>
+              <dd>Read evidence; draft configuration</dd>
+            </dl>
+            <p>
+              No live admin authority. Reviewed skills cannot bypass policy.
+            </p>
+          </details>
+        </div>
+        <div class="assistant-bottom">
+          <a class="button primary wide" href="#configure"
+            >Open configuration chat</a
+          ><small>Draft first. Nothing changes without review.</small>
+        </div>
+      </aside>
+      <footer class="app-footer">
+        <span>DEMONSTRATION ONLY</span> No model calls, credentials, agents or
+        durable commands. Demo actions reset on reload; theme preference is
+        stored only in this browser.<button id="reset">
+          Reset demo
+        </button>
+      </footer>
+    </div>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>
