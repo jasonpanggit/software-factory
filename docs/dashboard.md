@@ -2,7 +2,7 @@
 
 Status: proposed v1 product contract. The dashboard is the factory's operator interface, not a reskinned terminal or a claim that the system can reveal hidden model reasoning.
 
-Implementation status: an initial TypeScript validator now covers `run.created`, `run.state.changed`, `task.created`, `task.started`, `task.awaiting_verification`, `task.completed`, `task.failed`, and `telemetry.gap`. It is structural validation only; authenticated producer identity, authority assignment, durable storage, replay, and the dashboard remain unimplemented.
+Implementation status: an initial TypeScript validator covers `run.created`, `run.state.changed`, `task.created`, `task.started`, `task.awaiting_verification`, `task.completed`, `task.failed`, and `telemetry.gap`. A pure read-model projector replays that subset for one run from a complete, contiguous project stream starting at sequence 1, with a 10,000-event limit. These are local foundations only; authenticated producer identity, authority assignment, durable storage, retained-cursor/snapshot replay, API delivery, and the dashboard remain unimplemented.
 
 The [full management frontend](frontend.md) specifies onboarding, project admission, versioned configuration, skills/packs, models, budgets, operations, frontend modules, and delivery slices. This document remains authoritative for event identity, replay, command semantics, and monitoring targets; its route table below is the monitoring subset of that larger interface. See [frontend research](research/frontend-landscape.md) for the source-backed stack and build/adopt decision.
 
