@@ -2,7 +2,7 @@
 
 Status: proposed v1 product contract. The dashboard is the factory's operator interface, not a reskinned terminal or a claim that the system can reveal hidden model reasoning.
 
-Implementation status: an initial TypeScript validator covers `run.created`, `run.state.changed`, `task.created`, `task.started`, `task.awaiting_verification`, `task.completed`, `task.failed`, and `telemetry.gap`. A pure read-model projector replays that subset for one run from a complete, contiguous project stream starting at sequence 1, with a 10,000-event limit. These are local foundations only; authenticated producer identity, authority assignment, durable storage, retained-cursor/snapshot replay, API delivery, and the dashboard remain unimplemented.
+Implementation status: an initial TypeScript validator covers `run.created`, `run.state.changed`, `task.created`, `task.started`, `task.awaiting_verification`, `task.completed`, `task.failed`, and `telemetry.gap`. A pure read-model projector replays that subset for one run from a complete, contiguous project stream starting at sequence 1, with a 10,000-event limit. A PostgreSQL migration and `PostgresEventLedger` append API persist this subset with per-project sequence locking, stable source-identity deduplication, and an event outbox committed atomically. These are local foundations only; producer authentication/authority assignment, an outbox dispatcher, durable projector watermarks, retained-cursor/snapshot replay, API delivery, and the dashboard remain unimplemented.
 
 The [full management frontend](frontend.md) specifies onboarding, project admission, versioned configuration, skills/packs, models, budgets, operations, frontend modules, and delivery slices. This document remains authoritative for event identity, replay, command semantics, and monitoring targets; its route table below is the monitoring subset of that larger interface. See [frontend research](research/frontend-landscape.md) for the source-backed stack and build/adopt decision.
 
@@ -156,6 +156,8 @@ Important limitations from [the official streaming guide](https://github.com/mic
 For that separately approved path, subscribe as early as the pinned API permits, persist observed critical data immediately, reconcile supported persisted history and aggregate usage after restart, and emit `telemetry.gap` whenever completeness cannot be proved. Do not promise lossless recovery of unavailable ephemeral content.
 
 ## 4. Durable ingestion and replay
+
+The current implementation is limited to the database boundary: apply `migrations/001_factory_event_ledger.sql`, then use `PostgresEventLedger` from an internal trusted caller. It serializes append operations on each project's stream-head row and commits the event, outbox row, and new head in one transaction. Replays use `(projectId, source, sourceStreamId, sourceEventId)`; identical normalized content returns the original event, while changed content for the same identity fails with a conflict. The API does not authenticate producers, assign authority, dispatch the outbox, or provide replay/SSE endpoints. Its PostgreSQL integration test requires an explicitly supplied loopback database whose name begins with `factory_test_`.
 
 1. Authenticate worker/event source and validate ownership/schema.
 2. Redact secrets and enforce payload size before durable storage or external export.

@@ -1,8 +1,8 @@
 # Agentic software factory
 
-Research and implementation blueprint for a generic, observable software factory. An offline Phase 0 evidence analyzer is implemented; **the factory, agents, and dashboard are not yet running.**
+Research and implementation blueprint for a generic, observable software factory. An offline Phase 0 evidence analyzer and a PostgreSQL event-ledger primitive are implemented; **the factory, agents, and dashboard are not yet running.**
 
-**One bounded Copilot model call succeeded.** A corrected Pi Responses request to `gpt-5.6-sol` returned the expected synthetic response. The user has approved a supervised, synthetic-only implementation slice; the initial code now validates and projects a bounded subset of dashboard run/task events. The projection is read-only and requires a complete contiguous event stream; it is not a durable event store, authenticated ingestion service, running factory, or dashboard. The approval does not authorize further live model calls or changes to target projects; unattended operation on real projects remains blocked by unproven safety and integration controls. See the [current readiness disposition](docs/design-review.md#current-build-readiness-disposition).
+**One bounded Copilot model call succeeded.** A corrected Pi Responses request to `gpt-5.6-sol` returned the expected synthetic response. The user has approved a supervised, synthetic-only implementation slice; the initial code validates and projects a bounded subset of dashboard run/task events, and `PostgresEventLedger` persists that subset with per-project sequence allocation, source deduplication, and a transactional outbox. The ledger assumes a trusted caller: producer authentication, event API/replay, and dashboard delivery are not implemented. The approval does not authorize further live model calls or changes to target projects; unattended operation on real projects remains blocked by unproven safety and integration controls. See the [current readiness disposition](docs/design-review.md#current-build-readiness-disposition).
 
 ## Offline overlap evidence analyzer
 

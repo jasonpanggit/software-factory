@@ -10,14 +10,19 @@
     "build": "tsc -p tsconfig.json",
     "lint:fix": "eslint --fix src test && prettier --write package.json tsconfig.json eslint.config.mjs 'src/**/*.ts' 'test/**/*.ts'",
     "test": "npm run build && node --test dist/test/*.test.js",
+    "test:postgres": "npm run build && node -e \"if (!process.env.FACTORY_TEST_DATABASE_URL) { console.error('FACTORY_TEST_DATABASE_URL is required'); process.exit(1); }\" && node --test dist/test/event-ledger.test.js",
     "analyze:overlap": "node dist/src/overlap-cli.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
     "eslint": "^9.39.1",
     "prettier": "^3.6.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.48.0"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
   }
 }
