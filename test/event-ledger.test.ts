@@ -3,12 +3,14 @@ import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import test from "node:test";
-import { Pool } from "pg";
+import { Pool, type Notification, type PoolClient } from "pg";
 import {
   EventLedgerCursorError,
   EventLedgerInvariantError,
   EventIdentityConflictError,
+  factoryEventNotificationChannel,
   PostgresEventLedger,
+  PostgresEventOutboxDispatcher,
   PostgresRunProjectionStore,
   type NewFactoryEvent,
 } from "../src/event-ledger.js";
@@ -46,6 +48,30 @@ function domainEnvelope(projectId: string, sourceEventId: string) {
     sourceEventId,
     occurredAt: "2026-12-03T00:00:00.000Z",
   };
+}
+
+function waitForNotifications(
+  client: PoolClient,
+  count: number,
+): Promise<Notification[]> {
+  return new Promise((resolve, reject) => {
+    const messages: Notification[] = [];
+    const onNotification = (message: Notification) => {
+      messages.push(message);
+      if (messages.length === count) {
+        clearTimeout(timeout);
+        client.off("notification", onNotification);
+        resolve(messages);
+      }
+    };
+    const timeout = setTimeout(() => {
+      client.off("notification", onNotification);
+      reject(
+        new Error(`timed out waiting for ${count} PostgreSQL notifications`),
+      );
+    }, 3_000);
+    client.on("notification", onNotification);
+  });
 }
 
 function runCreatedEvent(projectId: string, runId: string): NewFactoryEvent {
@@ -183,7 +209,139 @@ test(
         await testPool.query(migration);
       }
       const ledger = new PostgresEventLedger(testPool);
+      const outboxDispatcher = new PostgresEventOutboxDispatcher(testPool);
       const projectionStore = new PostgresRunProjectionStore(testPool);
+
+      await t.test(
+        "outbox dispatch sends bounded wake-ups and leaves the ledger authoritative",
+        async () => {
+          await assert.rejects(outboxDispatcher.dispatchPending(0), RangeError);
+          await assert.rejects(
+            outboxDispatcher.dispatchPending(501),
+            RangeError,
+          );
+          const projectId = "outbox-project";
+          const listener = await testPool.connect();
+          try {
+            await listener.query(`LISTEN ${factoryEventNotificationChannel}`);
+            for (let index = 1; index <= 3; index++) {
+              await ledger.append(gapEvent(projectId, `outbox-event-${index}`));
+            }
+
+            const firstBatchNotifications = waitForNotifications(listener, 2);
+            const firstBatch = await outboxDispatcher.dispatchPending(2);
+            assert.equal(firstBatch.notifiedCount, 2);
+            const firstMessages = await firstBatchNotifications;
+            assert.deepEqual(
+              firstMessages.map(({ channel, payload }) => ({
+                channel,
+                payload: JSON.parse(payload ?? ""),
+              })),
+              [
+                {
+                  channel: factoryEventNotificationChannel,
+                  payload: { projectId, streamSeq: "1" },
+                },
+                {
+                  channel: factoryEventNotificationChannel,
+                  payload: { projectId, streamSeq: "2" },
+                },
+              ],
+            );
+
+            const secondBatchNotifications = waitForNotifications(listener, 1);
+            const secondBatch = await outboxDispatcher.dispatchPending(2);
+            assert.equal(secondBatch.notifiedCount, 1);
+            const secondMessages = await secondBatchNotifications;
+            assert.deepEqual(JSON.parse(secondMessages[0]?.payload ?? ""), {
+              projectId,
+              streamSeq: "3",
+            });
+            assert.equal(
+              (await outboxDispatcher.dispatchPending()).notifiedCount,
+              0,
+            );
+
+            const counts = await testPool.query<{
+              published_count: string;
+              pending_count: string;
+            }>(
+              `SELECT
+                 count(*) FILTER (WHERE published_at IS NOT NULL)::text
+                   AS published_count,
+                 count(*) FILTER (WHERE published_at IS NULL)::text
+                   AS pending_count
+               FROM factory_event_outbox
+               WHERE project_id = $1`,
+              [projectId],
+            );
+            assert.deepEqual(counts.rows[0], {
+              published_count: "3",
+              pending_count: "0",
+            });
+          } finally {
+            await listener.query(`UNLISTEN ${factoryEventNotificationChannel}`);
+            listener.release();
+          }
+        },
+      );
+
+      await t.test(
+        "outbox marker failure rolls back and leaves the row retryable",
+        async () => {
+          const projectId = "outbox-rollback-project";
+          await ledger.append(gapEvent(projectId, "outbox-rollback-event"));
+          await testPool.query(`
+            CREATE FUNCTION reject_outbox_publish() RETURNS trigger
+            LANGUAGE plpgsql AS $$
+            BEGIN
+              RAISE EXCEPTION 'synthetic outbox publish failure';
+            END;
+            $$;
+            CREATE TRIGGER reject_outbox_publish
+            BEFORE UPDATE OF published_at ON factory_event_outbox
+            FOR EACH ROW EXECUTE FUNCTION reject_outbox_publish();
+          `);
+          try {
+            await assert.rejects(
+              outboxDispatcher.dispatchPending(),
+              /synthetic outbox publish failure/,
+            );
+            const pending = await testPool.query<{ published_at: Date | null }>(
+              `SELECT published_at
+               FROM factory_event_outbox
+               WHERE project_id = $1 AND stream_seq = 1`,
+              [projectId],
+            );
+            assert.equal(pending.rows[0]?.published_at, null);
+          } finally {
+            await testPool.query(`
+              DROP TRIGGER reject_outbox_publish ON factory_event_outbox;
+              DROP FUNCTION reject_outbox_publish();
+            `);
+          }
+
+          const listener = await testPool.connect();
+          try {
+            await listener.query(`LISTEN ${factoryEventNotificationChannel}`);
+            const notificationPromise = waitForNotifications(listener, 1);
+            const retried = await outboxDispatcher.dispatchPending();
+            assert.equal(retried.notifiedCount, 1);
+            const [notification] = await notificationPromise;
+            assert.equal(
+              notification?.channel,
+              factoryEventNotificationChannel,
+            );
+            assert.deepEqual(JSON.parse(notification?.payload ?? ""), {
+              projectId,
+              streamSeq: "1",
+            });
+          } finally {
+            await listener.query(`UNLISTEN ${factoryEventNotificationChannel}`);
+            listener.release();
+          }
+        },
+      );
 
       await t.test(
         "concurrent appends have contiguous project sequences",

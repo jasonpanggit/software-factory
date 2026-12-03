@@ -40,6 +40,11 @@ export interface RunProjectionSnapshot {
   processedEventCount: number;
 }
 
+/** Number of outbox rows whose PostgreSQL wake-up was committed. */
+export interface EventOutboxDispatchResult {
+  notifiedCount: number;
+}
+
 /** A stable source identity was reused for different normalized event data. */
 export class EventIdentityConflictError extends Error {}
 
@@ -51,6 +56,9 @@ export class EventLedgerCursorError extends Error {}
 
 const maxPostgresBigint = 9_223_372_036_854_775_807n;
 const maxReadPageSize = 500;
+const maxOutboxDispatchBatchSize = 500;
+/** PostgreSQL NOTIFY channel used for advisory event-ledger wake-ups. */
+export const factoryEventNotificationChannel = "factory_event_committed";
 
 function stableContent(event: FactoryEvent): Record<string, unknown> {
   const content: Record<string, unknown> = { ...event };
@@ -464,6 +472,72 @@ export class PostgresRunProjectionStore {
         watermark: projection.lastStreamSeq,
         processedEventCount: rowsResult.rows.length,
       };
+    });
+  }
+}
+
+/**
+ * Queue advisory PostgreSQL notifications from committed outbox rows.
+ *
+ * Notifications carry only a project ID and sequence; consumers must replay
+ * the durable event ledger and must not treat a notification as the event.
+ */
+export class PostgresEventOutboxDispatcher {
+  constructor(private readonly pool: Pool) {}
+
+  /**
+   * Notify listeners for a bounded set of pending rows and mark those rows
+   * published in the same transaction. Rolled-back work remains retryable.
+   */
+  async dispatchPending(limit = 100): Promise<EventOutboxDispatchResult> {
+    if (
+      !Number.isInteger(limit) ||
+      limit < 1 ||
+      limit > maxOutboxDispatchBatchSize
+    ) {
+      throw new RangeError(
+        `outbox batch size must be between 1 and ${maxOutboxDispatchBatchSize}`,
+      );
+    }
+
+    return inTransaction(this.pool, "BEGIN", async (client) => {
+      const pendingResult = await client.query<{
+        project_id: string;
+        stream_seq: string;
+      }>(
+        `SELECT project_id, stream_seq::text AS stream_seq
+         FROM factory_event_outbox
+         WHERE published_at IS NULL
+         ORDER BY created_at, project_id, stream_seq
+         LIMIT $1
+         FOR UPDATE SKIP LOCKED`,
+        [limit],
+      );
+
+      for (const row of pendingResult.rows) {
+        await client.query("SELECT pg_notify($1, $2)", [
+          factoryEventNotificationChannel,
+          JSON.stringify({
+            projectId: row.project_id,
+            streamSeq: row.stream_seq,
+          }),
+        ]);
+        const updateResult = await client.query(
+          `UPDATE factory_event_outbox
+           SET published_at = clock_timestamp()
+           WHERE project_id = $1
+             AND stream_seq = $2::bigint
+             AND published_at IS NULL`,
+          [row.project_id, row.stream_seq],
+        );
+        if (updateResult.rowCount !== 1) {
+          throw new EventLedgerInvariantError(
+            "outbox row changed while its notification was being committed",
+          );
+        }
+      }
+
+      return { notifiedCount: pendingResult.rows.length };
     });
   }
 }
